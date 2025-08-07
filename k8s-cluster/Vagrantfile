@@ -1,0 +1,27 @@
+Vagrant.configure("2") do |config|
+  nodes = [
+    { :hostname => "master01", :ip => "192.168.56.2" },
+    { :hostname => "worker01", :ip => "192.168.56.3" },
+    { :hostname => "worker02", :ip => "192.168.56.4" }
+  ]
+
+  config.vm.box = "ubuntu/jammy64"
+
+  nodes.each do |node|
+    config.vm.define node[:hostname] do |nodeconfig|
+      nodeconfig.vm.hostname = node[:hostname]
+      nodeconfig.vm.network "private_network", ip: node[:ip]
+      nodeconfig.vm.provider "virtualbox" do |vb|
+        vb.memory = 2048
+        vb.cpus = 2
+      end
+
+      nodeconfig.vm.provision "shell", path: "initialSetup.sh"
+      if node[:hostname] == "master01"
+        nodeconfig.vm.provision "shell", path: "setupmaster.sh"
+      else
+        nodeconfig.vm.provision "shell", path: "setupworker.sh"
+      end
+    end
+  end
+end
